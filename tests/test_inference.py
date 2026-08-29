@@ -1,4 +1,4 @@
-from src.api import classify_probability
+from src.api_beforeprometheus_backup import classify_probability
 
 
 def test_classify_probability_dog():
