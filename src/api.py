@@ -1,3 +1,4 @@
+import os
 import io
 import time
 
@@ -17,8 +18,30 @@ app = FastAPI(
 )
 
 
-# Load model once when the API starts
-model = tf.keras.models.load_model(MODEL_PATH)
+def classify_probability(dog_probability):
+    if dog_probability >= 0.5:
+        return "dog"
+
+    return "cat"
+
+
+model = None
+
+
+def get_model():
+    global model
+
+    if model is None:
+        if not os.path.exists(MODEL_PATH):
+            raise FileNotFoundError(
+                f"Model not found: {MODEL_PATH}"
+            )
+
+        model = tf.keras.models.load_model(
+            MODEL_PATH
+        )
+
+    return model
 
 
 @app.get("/health")
@@ -28,12 +51,6 @@ def health():
         "model": "cats_dogs_cnn.h5"
     }
 
-#testing
-def classify_probability(dog_probability):
-    if dog_probability >= 0.5:
-        return "dog"
-
-    return "cat"
 
 @app.post("/predict")
 async def predict(file: UploadFile = File(...)):
@@ -66,7 +83,7 @@ async def predict(file: UploadFile = File(...)):
             axis=0
         )
 
-        prediction = model.predict(
+        prediction = get_model().predict(
             image_array,
             verbose=0
         )
@@ -77,10 +94,6 @@ async def predict(file: UploadFile = File(...)):
 
         cat_probability = 1.0 - dog_probability
 
-        # if dog_probability >= 0.5:
-        #     predicted_label = "dog"
-        # else:
-        #     predicted_label = "cat"
         predicted_label = classify_probability(
             dog_probability
         )
