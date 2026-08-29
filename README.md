@@ -68,6 +68,7 @@ Post-Deployment Evaluation
 | Visualization | Grafana |
 
 ## Project Structure
+![img.png](img.png)
 
 ```text
 mlops-cats-dogs/
