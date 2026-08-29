@@ -1,0 +1,5 @@
+outs:
+- md5: bd83f08b0bc6351efc67f30271488b01
+  size: 134076192
+  hash: md5
+  path: cats_dogs_cnn.h5
