@@ -1,81 +1,8 @@
 {
-  "summary": {
-    "total_requests": 10,
-    "correct_predictions": 7,
-    "accuracy": 0.7,
-    "average_latency_seconds": 0.0685,
-    "samples_per_class": 5
-  },
-  "results": [
-    {
-      "file": "data/raw/cats/7648.jpg",
-      "true_label": "cat",
-      "predicted_label": "dog",
-      "correct": false,
-      "latency_seconds": 0.1686
-    },
-    {
-      "file": "data/raw/cats/10737.jpg",
-      "true_label": "cat",
-      "predicted_label": "cat",
-      "correct": true,
-      "latency_seconds": 0.1023
-    },
-    {
-      "file": "data/raw/cats/2934.jpg",
-      "true_label": "cat",
-      "predicted_label": "cat",
-      "correct": true,
-      "latency_seconds": 0.0444
-    },
-    {
-      "file": "data/raw/cats/2051.jpg",
-      "true_label": "cat",
-      "predicted_label": "dog",
-      "correct": false,
-      "latency_seconds": 0.0419
-    },
-    {
-      "file": "data/raw/cats/9430.jpg",
-      "true_label": "cat",
-      "predicted_label": "cat",
-      "correct": true,
-      "latency_seconds": 0.0536
-    },
-    {
-      "file": "data/raw/dogs/7648.jpg",
-      "true_label": "dog",
-      "predicted_label": "dog",
-      "correct": true,
-      "latency_seconds": 0.102
-    },
-    {
-      "file": "data/raw/dogs/10737.jpg",
-      "true_label": "dog",
-      "predicted_label": "dog",
-      "correct": true,
-      "latency_seconds": 0.0394
-    },
-    {
-      "file": "data/raw/dogs/2934.jpg",
-      "true_label": "dog",
-      "predicted_label": "dog",
-      "correct": true,
-      "latency_seconds": 0.0494
-    },
-    {
-      "file": "data/raw/dogs/2051.jpg",
-      "true_label": "dog",
-      "predicted_label": "dog",
-      "correct": true,
-      "latency_seconds": 0.0428
-    },
-    {
-      "file": "data/raw/dogs/6717.jpg",
-      "true_label": "dog",
-      "predicted_label": "cat",
-      "correct": false,
-      "latency_seconds": 0.0402
-    }
-  ]
+  "total_requests": 10,
+  "correct_predictions": 9,
+  "incorrect_predictions": 1,
+  "accuracy": 0.9,
+  "accuracy_percent": 90.0,
+  "average_latency_seconds": 0.0703
 }

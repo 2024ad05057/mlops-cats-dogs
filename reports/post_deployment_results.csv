@@ -1,0 +1,11 @@
+image,true_label,predicted_label,correct,latency_seconds
+evaluation/cats/1.jpg,cat,cat,True,0.1689
+evaluation/cats/2.jpg,cat,cat,True,0.0696
+evaluation/cats/3.jpg,cat,cat,True,0.0617
+evaluation/cats/4.jpg,cat,cat,True,0.062
+evaluation/cats/5.jpg,cat,dog,False,0.0818
+evaluation/dogs/1.jpg,dog,dog,True,0.0489
+evaluation/dogs/2.jpg,dog,dog,True,0.0488
+evaluation/dogs/3.jpg,dog,dog,True,0.0671
+evaluation/dogs/4.jpg,dog,dog,True,0.0474
+evaluation/dogs/5.jpg,dog,dog,True,0.047

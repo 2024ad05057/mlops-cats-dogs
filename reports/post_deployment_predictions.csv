@@ -1,0 +1,11 @@
+image,true_label
+evaluation/cats/1.jpg,cat
+evaluation/cats/2.jpg,cat
+evaluation/cats/3.jpg,cat
+evaluation/cats/4.jpg,cat
+evaluation/cats/5.jpg,cat
+evaluation/dogs/1.jpg,dog
+evaluation/dogs/2.jpg,dog
+evaluation/dogs/3.jpg,dog
+evaluation/dogs/4.jpg,dog
+evaluation/dogs/5.jpg,dog

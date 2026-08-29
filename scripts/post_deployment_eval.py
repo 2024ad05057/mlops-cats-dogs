@@ -1,147 +1,164 @@
-import os
+import csv
 import json
-import random
-import subprocess
-import tempfile
+import os
+import time
 
 import requests
 
 
 API_URL = "http://127.0.0.1:8000/predict"
-
-CAT_DIR = "data/raw/cats"
-DOG_DIR = "data/raw/dogs"
-
-SAMPLES_PER_CLASS = 5
-
-
-def collect_samples(directory, label, count):
-    files = [
-        os.path.join(directory, f)
-        for f in os.listdir(directory)
-        if f.lower().endswith((".jpg", ".jpeg", ".png"))
-    ]
-
-    random.seed(42)
-    selected = random.sample(files, count)
-
-    return [
-        {
-            "path": path,
-            "true_label": label,
-        }
-        for path in selected
-    ]
+INPUT_CSV = "reports/post_deployment_predictions.csv"
+OUTPUT_CSV = "reports/post_deployment_results.csv"
+OUTPUT_JSON = "reports/post_deployment_metrics.json"
 
 
 def main():
 
-    samples = []
-
-    samples.extend(
-        collect_samples(
-            CAT_DIR,
-            "cat",
-            SAMPLES_PER_CLASS,
-        )
-    )
-
-    samples.extend(
-        collect_samples(
-            DOG_DIR,
-            "dog",
-            SAMPLES_PER_CLASS,
-        )
-    )
-
     results = []
 
-    for sample in samples:
+    with open(INPUT_CSV, newline="") as f:
+        reader = csv.DictReader(f)
 
-        with open(sample["path"], "rb") as image:
+        for row in reader:
 
-            response = requests.post(
-                API_URL,
-                files={
-                    "file": (
-                        os.path.basename(sample["path"]),
-                        image,
-                        "image/jpeg",
-                    )
-                },
-                timeout=120,
+            image_path = row["image"]
+            true_label = row["true_label"]
+
+            print(f"Testing: {image_path}")
+
+            if not os.path.exists(image_path):
+                print(f"ERROR: image not found: {image_path}")
+                continue
+
+            start = time.time()
+
+            with open(image_path, "rb") as image_file:
+
+                response = requests.post(
+                    API_URL,
+                    files={
+                        "file": (
+                            os.path.basename(image_path),
+                            image_file,
+                            "image/jpeg",
+                        )
+                    },
+                    timeout=120,
+                )
+
+            elapsed = time.time() - start
+
+            response.raise_for_status()
+
+            prediction = response.json()
+
+            predicted_label = prediction["predicted_label"]
+
+            correct = (
+                predicted_label == true_label
             )
 
-        response.raise_for_status()
+            results.append(
+                {
+                    "image": image_path,
+                    "true_label": true_label,
+                    "predicted_label": predicted_label,
+                    "correct": correct,
+                    "latency_seconds": prediction[
+                        "latency_seconds"
+                    ],
+                }
+            )
 
-        prediction = response.json()
+            print(
+                f"  True: {true_label} | "
+                f"Predicted: {predicted_label} | "
+                f"Correct: {correct} | "
+                f"Latency: {prediction['latency_seconds']}s"
+            )
 
-        predicted_label = prediction["predicted_label"]
-
-        result = {
-            "file": sample["path"],
-            "true_label": sample["true_label"],
-            "predicted_label": predicted_label,
-            "correct": (
-                predicted_label == sample["true_label"]
-            ),
-            "latency_seconds": prediction[
-                "latency_seconds"
-            ],
-        }
-
-        results.append(result)
-
-        print(
-            f"{sample['path']} | "
-            f"true={sample['true_label']} | "
-            f"predicted={predicted_label} | "
-            f"correct={result['correct']} | "
-            f"latency={result['latency_seconds']:.4f}s"
+    if not results:
+        raise RuntimeError(
+            "No evaluation results were generated."
         )
 
-    correct = sum(
-        result["correct"]
-        for result in results
-    )
-
     total = len(results)
+
+    correct = sum(
+        1 for r in results if r["correct"]
+    )
 
     accuracy = correct / total
 
     average_latency = sum(
-        result["latency_seconds"]
-        for result in results
+        r["latency_seconds"]
+        for r in results
     ) / total
 
-    summary = {
+    # Save detailed results
+
+    with open(
+        OUTPUT_CSV,
+        "w",
+        newline="",
+    ) as f:
+
+        writer = csv.DictWriter(
+            f,
+            fieldnames=[
+                "image",
+                "true_label",
+                "predicted_label",
+                "correct",
+                "latency_seconds",
+            ],
+        )
+
+        writer.writeheader()
+        writer.writerows(results)
+
+    # Save summary metrics
+
+    metrics = {
         "total_requests": total,
         "correct_predictions": correct,
+        "incorrect_predictions": total - correct,
         "accuracy": round(accuracy, 4),
+        "accuracy_percent": round(
+            accuracy * 100,
+            2,
+        ),
         "average_latency_seconds": round(
             average_latency,
             4,
         ),
-        "samples_per_class": SAMPLES_PER_CLASS,
     }
 
-    print("\nPost-deployment evaluation")
-    print(json.dumps(summary, indent=2))
-
-    os.makedirs("reports", exist_ok=True)
-
     with open(
-        "reports/post_deployment_metrics.json",
+        OUTPUT_JSON,
         "w",
     ) as f:
+
         json.dump(
-            {
-                "summary": summary,
-                "results": results,
-            },
+            metrics,
             f,
             indent=2,
         )
+
+    print("\nPost-deployment evaluation")
+    print("--------------------------------")
+    print(f"Total requests: {total}")
+    print(f"Correct predictions: {correct}")
+    print(f"Incorrect predictions: {total - correct}")
+    print(f"Accuracy: {accuracy * 100:.2f}%")
+    print(
+        f"Average latency: "
+        f"{average_latency:.4f}s"
+    )
+
+    print("\nFiles generated:")
+    print(OUTPUT_CSV)
+    print(OUTPUT_JSON)
 
 
 if __name__ == "__main__":
