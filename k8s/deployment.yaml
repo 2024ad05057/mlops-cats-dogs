@@ -4,20 +4,26 @@ metadata:
   name: cats-dogs-api
 spec:
   replicas: 1
+
   selector:
     matchLabels:
       app: cats-dogs-api
+
   template:
     metadata:
       labels:
         app: cats-dogs-api
+
     spec:
       containers:
         - name: cats-dogs-api
-          image: ghcr.io/2024ad05057/cats-dogs-mlops:latest
+
+          image: ghcr.io/2024ad05057/mlops-cats-dogs:latest
           imagePullPolicy: Always
+
           ports:
             - containerPort: 8000
+
           resources:
             requests:
               cpu: "250m"
@@ -25,15 +31,21 @@ spec:
             limits:
               cpu: "1000m"
               memory: "1Gi"
+
           readinessProbe:
             httpGet:
               path: /health
               port: 8000
-            initialDelaySeconds: 10
-            periodSeconds: 5
+            initialDelaySeconds: 60
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 12
+
           livenessProbe:
             httpGet:
               path: /health
               port: 8000
-            initialDelaySeconds: 20
-            periodSeconds: 10
+            initialDelaySeconds: 120
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 6
