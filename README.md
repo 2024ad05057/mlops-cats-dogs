@@ -106,7 +106,10 @@ DVC is used to version and manage the dataset while maintaining large ML data ar
 data/
 .dvc/
 *.dvc
+
+
 ![DVC and Data](screenshots/dvc.png)
+
 ## Data Preprocessing
 The images are preprocessed before being passed to the CNN model.
 
@@ -121,6 +124,7 @@ Convert the image to a numerical array
 Normalize pixel values to the range 0–1
 
 The same preprocessing approach is used during inference so that the input format remains consistent between training and deployment.
+
 ![Preprocessing](screenshots/preprocess.png)
 
 ## CNN Model Development
@@ -206,6 +210,7 @@ code files/directory:
 tests/
 
 pytest -v
+
 ![Automated testing details](screenshots/testing.png)
 
 ## GitHub Actions CI Pipeline
@@ -220,6 +225,8 @@ Docker image is published to GitHub Container Registry.
 
 Registry
 GitHub Container Registry (GHCR)
+
+
 ![ghcr.png](screenshots/ghcr.png)
 
 Docker image:
