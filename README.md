@@ -75,7 +75,7 @@ Post-Deployment Evaluation
 | Visualization | Grafana |
 
 ## Project Structure
-![img_1.png](img_1.png)
+![projectstructure](screenshots/projectstructure.png)
 
 ```text
 mlops-cats-dogs/
@@ -410,6 +410,7 @@ Average Latency
 Prediction Latency
 
 Prediction requests were generated against the deployed API so that the monitoring dashboard could display actual application activity.
+
 ![grafana.png](screenshots/grafana.png)
 
 ## Post-Deployment Evaluation
