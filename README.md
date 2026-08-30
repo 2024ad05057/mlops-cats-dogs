@@ -106,8 +106,7 @@ DVC is used to version and manage the dataset while maintaining large ML data ar
 data/
 .dvc/
 *.dvc
-
-![img_4.png](img_4.png)
+![DVC and Data](screenshots/dvc.png)
 ## Data Preprocessing
 The images are preprocessed before being passed to the CNN model.
 
@@ -122,7 +121,7 @@ Convert the image to a numerical array
 Normalize pixel values to the range 0–1
 
 The same preprocessing approach is used during inference so that the input format remains consistent between training and deployment.
-![img_5.png](img_5.png)
+![Preprocessing](screenshots/preprocess.png)
 
 ## CNN Model Development
 A Convolutional Neural Network (CNN) is used for binary image classification. It was developed using TensorFlow/Keras.
@@ -150,7 +149,7 @@ models/cats_dogs_cnn.h5
 
 ## Experiment Tracking with MLflow
 MLflow is used to track the model development experiments.
-![img_7.png](img_7.png)
+![Mlflow](screenshots/mlflow.png)
 
 ## Model Artifact Management and Versioning
 
@@ -167,13 +166,13 @@ Artifact:
 ```text
 cats_dogs_cnn.h5
 ```
-![img_6.png](img_6.png)
+![Model details](screenshots/models.png)
 
 The CI/CD workflow downloads the model artifact before building the Docker image.
 
-![img_2.png](img_2.png)
 
 ## M2 – Model Packaging & Containerization ##
+
 ## FastAPI Inference Service
 
 The trained model is exposed through a REST API using FastAPI.
@@ -184,9 +183,8 @@ src/api.py
 /predict
 /metrics
 /prometheus
-![img_8.png](img_8.png)
-![img_9.png](img_9.png)
 
+![API details](screenshots/api.png)
 ## Environment Specification
 Python dependencies are defined in "requirements.txt"
 
@@ -196,7 +194,7 @@ The inference service is containerized using Docker.
 Dockerfile
 
 Docker provides a reproducible environment containing the application, dependencies, and model.
-![img_10.png](img_10.png)
+![API details](screenshots/docker.png)
 
 
 ## M3 – CI Pipeline for Build, Test & Image Creation ##
@@ -208,21 +206,21 @@ code files/directory:
 tests/
 
 pytest -v
-![img_11.png](img_11.png)
+![Automated testing details](screenshots/testing.png)
 
 ## GitHub Actions CI Pipeline
 The CI workflow is defined in:
 .github/workflows/ci.yml
 
 The workflow is triggered by repository changes according to the configured GitHub Actions workflow.
-![img_12.png](img_12.png)
 
+![githubactions.png](screenshots/githubactions.png)
 ## Container Image Publishing
 Docker image is published to GitHub Container Registry.
 
 Registry
 GitHub Container Registry (GHCR)
-![img_13.png](img_13.png)
+![ghcr.png](screenshots/ghcr.png)
 
 Docker image:
 ```text
@@ -264,14 +262,14 @@ All health probes use:
 ```
 
 The startup probe allows TensorFlow/model initialization time before liveness checking begins.
-![img_14.png](img_14.png)
+
 
 ## CD / Deployment Flow
 The container image produced by the CI pipeline is published to GHCR.
 
 The Kubernetes Deployment references the published container image.
 
-![img_16.png](img_16.png)
+![smoketest.png](screenshots/smoketest.png)
 
 ### Post-Deployment Smoke Test
 
@@ -307,7 +305,7 @@ curl -X POST \
   -F "file=@/Users/mvanitha/Downloads/adorable-puppy-sitting-on-green-grass-photo.jpg" \
   http://127.0.0.1:8000/predict
 ```
-![img_17.png](img_17.png)
+
 
 Example response:
 
@@ -321,6 +319,7 @@ Example response:
 ```
 
 ## M5 – Monitoring, Logs & Final Submission ##
+
 ## Application Logging
 
 The FastAPI service provides operational logging without storing sensitive image contents.
@@ -347,7 +346,8 @@ Request count
 Successful prediction count
 Request latency
 Prediction latency
-![img_18.png](img_18.png)
+
+![metrics.png](screenshots/metrics.png)
 
 The Prometheus-compatible metrics are exposed separately through:
 
@@ -388,8 +388,8 @@ curl http://127.0.0.1:9090/-/ready
 Check targets:
 
 curl http://127.0.0.1:9090/api/v1/targets
-![img_19.png](img_19.png)
 
+![prometheus.png](screenshots/prometheus.png)
 ## Grafana Dashboard
 
 Grafana is connected to Prometheus as the monitoring data source.
@@ -410,7 +410,7 @@ Average Latency
 Prediction Latency
 
 Prediction requests were generated against the deployed API so that the monitoring dashboard could display actual application activity.
-![img_3.png](img_3.png)
+![grafana.png](screenshots/grafana.png)
 
 ## Post-Deployment Evaluation
 
@@ -422,8 +422,8 @@ A labeled evaluation batch containing:
 was sent to the deployed inference API.
 
 Each true label was compared with the model prediction.
-![img_20.png](img_20.png)
-![img_21.png](img_21.png)
+![postdeployment.png](screenshots/postdeployment.png)
+![img.png](screenshots/img.png)
 
 ### Results
 
