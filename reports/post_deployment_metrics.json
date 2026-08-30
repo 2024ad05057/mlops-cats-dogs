@@ -4,5 +4,5 @@
   "incorrect_predictions": 1,
   "accuracy": 0.9,
   "accuracy_percent": 90.0,
-  "average_latency_seconds": 0.0703
+  "average_latency_seconds": 0.0542
 }
