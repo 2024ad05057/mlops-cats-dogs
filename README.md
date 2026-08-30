@@ -2,6 +2,13 @@
 
 It is end-to-end MLOps project for training, versioning, testing, containerizing, deploying, monitoring, and evaluating a Cats vs Dogs image classification model
 
+## Assignment
+
+**Course:** MLOps (S1-25_AIMLCZG523)  
+**Assignment:** Assignment 2  
+
+**Use Case:** Binary image classification (Cats vs Dogs) for a pet adoption platform.
+
 ## Project Objective
 
 In this project implements a complete MLOps workflow i.e.,
@@ -68,7 +75,7 @@ Post-Deployment Evaluation
 | Visualization | Grafana |
 
 ## Project Structure
-![img.png](img.png)
+![img_1.png](img_1.png)
 
 ```text
 mlops-cats-dogs/
@@ -86,15 +93,39 @@ mlops-cats-dogs/
 └── README.md
 ```
 
-## M1 – Dataset and Data Versioning
+## M1 – Model Development & Experiment Tracking ##
+
+## Dataset and Data Versioning
 
 The Cats vs Dogs dataset is organized into separate cat and dog classes.
 
+Git is used for source code and project file versioning.
+
 DVC is used to version and manage the dataset while maintaining large ML data artifacts outside normal Git source control.
+## Important Files
+data/
+.dvc/
+*.dvc
 
-## M2 – Model Development
+![img_4.png](img_4.png)
+## Data Preprocessing
+The images are preprocessed before being passed to the CNN model.
 
-A CNN-based binary image classification model was developed using TensorFlow/Keras.
+## Preprocessing File
+src/preprocess.py
+
+Preprocessing Steps
+Load the image 
+Convert the image to RGB format
+Resize the image to 224 × 224
+Convert the image to a numerical array
+Normalize pixel values to the range 0–1
+
+The same preprocessing approach is used during inference so that the input format remains consistent between training and deployment.
+![img_5.png](img_5.png)
+
+## CNN Model Development
+A Convolutional Neural Network (CNN) is used for binary image classification. It was developed using TensorFlow/Keras.
 
 Input processing:
 
@@ -117,7 +148,11 @@ Model artifact:
 models/cats_dogs_cnn.h5
 ```
 
-## M3 – Model Artifact Management
+## Experiment Tracking with MLflow
+MLflow is used to track the model development experiments.
+![img_7.png](img_7.png)
+
+## Model Artifact Management and Versioning
 
 The trained model is maintained as a versioned GitHub Release artifact.
 
@@ -132,25 +167,64 @@ Artifact:
 ```text
 cats_dogs_cnn.h5
 ```
+![img_6.png](img_6.png)
 
 The CI/CD workflow downloads the model artifact before building the Docker image.
 
-## M4 – CI/CD
+![img_2.png](img_2.png)
 
-GitHub Actions performs:
+## M2 – Model Packaging & Containerization ##
+## FastAPI Inference Service
 
-1. Checkout repository
-2. Setup Python 3.11
-3. Install dependencies
-4. Run Pytest
-5. Download model artifact
-6. Setup Docker Buildx
-7. Authenticate with GHCR
-8. Build Docker image
-9. Push Docker image
+The trained model is exposed through a REST API using FastAPI.
+## API File
+src/api.py
+## Endpoints
+/health
+/predict
+/metrics
+/prometheus
+![img_8.png](img_8.png)
+![img_9.png](img_9.png)
+
+## Environment Specification
+Python dependencies are defined in "requirements.txt"
+
+## Docker Containerization
+The inference service is containerized using Docker.
+
+Dockerfile
+
+Docker provides a reproducible environment containing the application, dependencies, and model.
+![img_10.png](img_10.png)
+
+
+## M3 – CI Pipeline for Build, Test & Image Creation ##
+
+## Automated Testing
+Pytest is used for automated testing.
+
+code files/directory:
+tests/
+
+pytest -v
+![img_11.png](img_11.png)
+
+## GitHub Actions CI Pipeline
+The CI workflow is defined in:
+.github/workflows/ci.yml
+
+The workflow is triggered by repository changes according to the configured GitHub Actions workflow.
+![img_12.png](img_12.png)
+
+## Container Image Publishing
+Docker image is published to GitHub Container Registry.
+
+Registry
+GitHub Container Registry (GHCR)
+![img_13.png](img_13.png)
 
 Docker image:
-
 ```text
 ghcr.io/2024ad05057/mlops-cats-dogs
 ```
@@ -161,8 +235,16 @@ The image is built for:
 linux/amd64
 linux/arm64
 ```
+The published image is used by the Kubernetes deployment.
+
+## M4 – CD Pipeline & Deployment ##
 
 ## Kubernetes Deployment
+The application is deployed to a local Kubernetes cluster using kind.
+
+## Infrastructure Files
+k8s/deployment.yaml
+k8s/service.yaml
 
 The FastAPI service is deployed to Kubernetes using a Deployment and Service.
 
@@ -182,10 +264,16 @@ All health probes use:
 ```
 
 The startup probe allows TensorFlow/model initialization time before liveness checking begins.
+![img_14.png](img_14.png)
 
-## FastAPI API
+## CD / Deployment Flow
+The container image produced by the CI pipeline is published to GHCR.
 
-### Health
+The Kubernetes Deployment references the published container image.
+
+![img_16.png](img_16.png)
+
+### Post-Deployment Smoke Test
 
 ```http
 GET /health
@@ -215,8 +303,11 @@ POST /predict
 Example:
 
 ```bash
-curl -X POST   -F "file=@image.jpg"   http://localhost:8000/predict
+curl -X POST \
+  -F "file=@/Users/mvanitha/Downloads/adorable-puppy-sitting-on-green-grass-photo.jpg" \
+  http://127.0.0.1:8000/predict
 ```
+![img_17.png](img_17.png)
 
 Example response:
 
@@ -229,68 +320,97 @@ Example response:
 }
 ```
 
-### Application Metrics
+## M5 – Monitoring, Logs & Final Submission ##
+## Application Logging
 
-```http
+The FastAPI service provides operational logging without storing sensitive image contents.
+
+The service records information related to application requests and prediction processing.
+
+The monitoring implementation is located in:
+
+src/api.py
+
+## Application Metrics
+
+The API provides an application metrics endpoint:
+
 GET /metrics
-```
 
-The endpoint reports basic request count, successful prediction count, and average latency.
+Test:
 
-### Prometheus Metrics
+curl http://localhost:8000/metrics
 
-```http
-GET /prometheus
-```
+The application tracks:
 
-Prometheus-compatible metrics are exposed for scraping.
+Request count
+Successful prediction count
+Request latency
+Prediction latency
+![img_18.png](img_18.png)
 
-## M5 – Monitoring and Logging
+The Prometheus-compatible metrics are exposed separately through:
 
-The inference service provides operational logging without storing sensitive image contents.
+/prometheus
 
-Tracked application metrics include:
+## Prometheus Monitoring
 
-```text
-cats_dogs_requests_total
-cats_dogs_predictions_total
-cats_dogs_request_latency_seconds
-cats_dogs_prediction_latency_seconds
-```
+Prometheus is used to collect metrics from the deployed FastAPI service.
 
-### Prometheus
+Prometheus Configuration
+k8s/prometheus-config.yaml
 
 Prometheus scrapes:
 
-```text
 cats-dogs-service:8000/prometheus
-```
 
 Scrape interval:
 
-```text
 15 seconds
-```
+Main Metrics
+cats_dogs_requests_total
 
-The Kubernetes Prometheus target was verified as:
 
-```text
-cats-dogs-api → UP
-```
+cats_dogs_predictions_total
 
-### Grafana
 
-Grafana is connected to Prometheus.
+cats_dogs_request_latency_seconds
 
-The monitoring dashboard contains five panels:
 
-1. Total Prediction Requests
-2. Successful Predictions
-3. Request Rate
-4. Average Latency
-5. Prediction Latency
+cats_dogs_prediction_latency_seconds
+23.1 Access Prometheus
+kubectl port-forward service/prometheus 9090:9090
 
-The dashboard was tested using actual prediction requests sent to the deployed Kubernetes API.
+Check Prometheus readiness:
+
+curl http://127.0.0.1:9090/-/ready
+
+Check targets:
+
+curl http://127.0.0.1:9090/api/v1/targets
+![img_19.png](img_19.png)
+
+## Grafana Dashboard
+
+Grafana is connected to Prometheus as the monitoring data source.
+
+Access Grafana
+kubectl port-forward service/grafana 3000:3000
+
+Open:
+
+http://localhost:3000
+
+The dashboard contains five panels:
+
+Total Prediction Requests
+Successful Predictions
+Request Rate
+Average Latency
+Prediction Latency
+
+Prediction requests were generated against the deployed API so that the monitoring dashboard could display actual application activity.
+![img_3.png](img_3.png)
 
 ## Post-Deployment Evaluation
 
@@ -302,6 +422,8 @@ A labeled evaluation batch containing:
 was sent to the deployed inference API.
 
 Each true label was compared with the model prediction.
+![img_20.png](img_20.png)
+![img_21.png](img_21.png)
 
 ### Results
 
@@ -314,7 +436,7 @@ Each true label was compared with the model prediction.
 | Average latency | 0.0703 seconds |
 | Average latency | 70.3 ms |
 
-One cat image (`evaluation/cats/5.jpg`) was incorrectly classified as a dog. The other nine samples were classified correctly.
+One cat image (`evaluation/cats/5.jpg`) was incorrectly classified as a dog. The other samples were classified correctly.
 
 ### Evaluation Artifacts
 
@@ -330,8 +452,9 @@ Evaluation script:
 ```text
 scripts/post_deployment_eval.py
 ```
+python scripts/post_deployment_eval.py
 
-## Local Setup
+## Local Setup and Commands ##
 
 Create a virtual environment:
 
@@ -345,9 +468,19 @@ Install dependencies:
 ```bash
 pip install -r requirements.txt
 ```
+```bash
+python src/preprocess.py
+Python src/train.py
+```
+
+## MLflow
+```bash
+mlflow ui
+```
+## Testing
+pytest -v
 
 ## Run the API
-
 ```bash
 uvicorn src.api:app --host 0.0.0.0 --port 8000
 ```
@@ -358,26 +491,37 @@ Test:
 curl http://localhost:8000/health
 ```
 
+Prediction
+```bash
+curl -X POST \
+  -F "file=@/Users/mvanitha/Downloads/adorable-puppy-sitting-on-green-grass-photo.jpg" \
+  http://127.0.0.1:8000/predict
+```
+
 Metrics:
 
 ```bash
 curl http://localhost:8000/metrics
 ```
 
-Prometheus metrics:
+## Prometheus metrics:
 
 ```bash
 curl http://localhost:8000/prometheus
 ```
-
-## Run Tests
-
+## Docker
 ```bash
-pytest -v
+docker build -t mlops-cats-dogs:latest .
+docker run --rm -p 8000:8000 mlops-cats-dogs:latest
 ```
-
 ## Kubernetes Commands
-
+```bash
+colima start
+kind get clusters
+kind create cluster --name cats-dogs-mlops
+kubectl cluster-info --context kind-cats-dogs-mlops
+kind load docker-image cats-dogs-mlops:1.0 --name cats-dogs-mlops
+```
 Check nodes:
 
 ```bash
@@ -474,7 +618,7 @@ reports/post_deployment_metrics.json
 ```text
 Dataset
   ↓
-DVC
+DVC + GIT
   ↓
 CNN Model
   ↓
@@ -498,6 +642,7 @@ Grafana
   ↓
 Post-Deployment Evaluation
 ```
+![img_22.png](img_22.png)
 
 ## Final Results
 
@@ -510,4 +655,12 @@ Final measured results:
 - Incorrect predictions: **1**
 - Average latency: **70.3 ms**
 
-This project demonstrates an end-to-end MLOps lifecycle from dataset versioning and model development through automated delivery, Kubernetes deployment, monitoring, and post-deployment model evaluation.
+## Conclusion
+
+This project demonstrates an end-to-end MLOps workflow for a Cats vs Dogs image classification model.
+
+The workflow covers dataset versioning using DVC, image preprocessing, CNN model development, experiment tracking using MLflow, model artifact management, FastAPI model serving, Docker containerization, automated testing, GitHub Actions CI, GHCR image publishing, Kubernetes deployment, Prometheus monitoring, Grafana visualization, and post-deployment model evaluation.
+
+The deployed model achieved 90% accuracy on a 10-image labeled evaluation batch with an average prediction latency of 70.3 ms.
+
+The project demonstrates how a machine learning model can be developed, packaged, tested, deployed, monitored, and evaluated as part of a complete MLOps lifecycle
