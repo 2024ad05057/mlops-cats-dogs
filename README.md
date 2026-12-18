@@ -2,10 +2,6 @@
 
 It is end-to-end MLOps project for training, versioning, testing, containerizing, deploying, monitoring, and evaluating a Cats vs Dogs image classification model
 
-## Assignment
-
-**Course:** MLOps (S1-25_AIMLCZG523)  
-**Assignment:** Assignment 2  
 
 **Use Case:** Binary image classification (Cats vs Dogs) for a pet adoption platform.
 
